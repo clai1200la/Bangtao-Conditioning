@@ -46,10 +46,35 @@ Demonstrations are locally bundled AI-generated cartoon illustrations based on t
 
 ## Checks
 
-With the preview server running, run:
+Run the repeatable click-through script from the repository root:
 
 ```sh
-python3 dad/tests/check_app.py
+python3 -m pip install -r dad/tests/requirements.txt
+python3 -m playwright install chromium
+python3 dad/tests/run_checks.py
 ```
 
-The checks use disposable browser contexts and synthetic records. Set `DAD_TEST_URL` to test another URL, including the trailing `/dad/`. Screenshots and downloaded backups go under `/tmp`, not into the repository. Existing repository regression tests remain under `tests/`.
+The runner starts and stops a local HTTP server automatically. It uses separate, disposable browser profiles and synthetic data. It never connects to an existing browser profile or reads the family's saved records, including when testing the live URL.
+
+```sh
+# Test the published app instead of starting a local server.
+python3 dad/tests/run_checks.py --live
+
+# Keep evidence in a chosen NEW folder, or watch a separate test browser.
+python3 dad/tests/run_checks.py --artifacts /tmp/dad-checks
+python3 dad/tests/run_checks.py --headed
+
+# WebKit is optional and must be installed first. It does not replace an actual iPad check.
+python3 -m playwright install webkit
+python3 dad/tests/run_checks.py --browser webkit
+```
+
+`--url https://host/project/dad/` tests another existing base URL. The suite checks that its application files match this checkout, then clicks through both complete workouts, every set and side, timers, corrections, history, walking, downloads/restores, old-plan updates and storage failures. It checks console/runtime errors and phone, landscape iPad and desktop layouts. Video-search destinations are checked with a local test response; it does not validate third-party video content.
+
+Timers advance a controlled test clock instead of waiting through every hold or rest. A full run typically takes about 2–3 minutes.
+
+Each run produces a console log, a machine-readable `results.json`, screenshots, and a browser trace/HTML capture on failure. The default evidence directory is a new temporary folder, printed by the runner. A nonzero exit code means a failed check; it never presents a partial run as passing. A test-proxy certificate exception can be explicitly enabled with `--ignore-https-errors`; normal runs validate HTTPS certificates.
+
+The lower-level `python3 dad/tests/check_app.py` command remains available with an existing server at port 8765. `DAD_TEST_URL`, `DAD_TEST_ARTIFACTS`, `DAD_TEST_BROWSER`, `DAD_TEST_HEADED` and `DAD_TEST_IGNORE_HTTPS_ERRORS` configure it. Existing repository regression tests remain under `tests/`.
+
+The audio check verifies timer/ping logic using a test audio implementation. Audible volume, locked-screen/background delivery and touch behavior in actual iPad Safari still need a device check.
