@@ -11,3 +11,5 @@ The flat-ground calf raise and tibialis raise poses in lower-leg-reference.png a
 The seated ankle pump pose in seated-ankle-pumps.png is an AI-generated illustration. It is a suggested alternative and is not from the podiatrist's handout.
 
 Spider_Crawl shows the knee-to-elbow push-up position used by the Spiderman push-up. Dumbbell_Lunges shows one walking lunge step. The generated burpee picture shows the jump phase; its guide includes the push-up.
+
+The four poses in physical-therapy-reference.png are original AI-generated illustrations created for the Physical Therapy program: both-leg slant-board calf stretch, single-leg slant-board calf stretch, and lowered/raised positions for a single-leg slant-board calf raise. They are illustrative references, not clinical photographs. The guides label the poses and explain that single-leg positions apply to either leg. Follow the user's physical therapist’s guidance for board angle, knee position, and range of motion.

@@ -501,3 +501,39 @@ html { scroll-padding-top: 80px; scroll-padding-bottom: 170px; }
 
 /* Previous weights are suggestions until edited or confirmed. */
 .log-row input.suggested-weight { color:#767676; }
+
+/* Four locally bundled PT reference poses, with readable full-size guides. */
+.pt-reference {
+  display:block;
+  position:relative;
+  overflow:hidden;
+}
+.pt-reference img,
+.guide-images .pt-reference img {
+  position:absolute;
+  display:block;
+  width:200%;
+  height:200%;
+  max-width:none;
+  left:calc(var(--pt-column) * -100%);
+  top:calc(var(--pt-row) * -100%);
+  border-radius:0;
+}
+.guide-images.pt-guides {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:12px;
+}
+.pt-guides figure { margin:0; min-width:0; }
+.guide-images .pt-reference {
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  flex-basis:auto;
+}
+.pt-guides figcaption {
+  margin-top:6px;
+  font-size:12px;
+  line-height:1.4;
+  color:var(--text);
+}

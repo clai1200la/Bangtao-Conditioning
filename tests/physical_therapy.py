@@ -33,6 +33,18 @@ with sync_playwright() as p:
         fields=page.locator(f'[data-block-card="{block}"] [data-prop="reps"]')
         assert fields.count()==count
         assert fields.evaluate_all('(xs)=>xs.every(x=>x.value==='+json.dumps(value)+')')
+    # Every guide has the correct pose(s), loads the local illustration, and fits mobile.
+    for block in ('pt-both','pt-single-stretch','pt-single-raise'):
+        page.locator(f'[data-block-card="{block}"] summary').click()
+    expect(page.locator('#todayPlan .pt-guides figure')).to_have_count(4)
+    expect(page.locator('[data-block-card="pt-single-raise"] .pt-guides')).to_contain_text('heel lowered')
+    expect(page.locator('[data-block-card="pt-single-raise"] .pt-guides')).to_contain_text('heel lifted')
+    page.wait_for_function('Array.from(document.querySelectorAll("#todayPlan .pt-reference img")).every(i => i.complete && i.naturalWidth > 0)')
+    assert page.locator('#todayPlan .photo-fallback').count()==0
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('[data-block-card="pt-single-raise"] .pt-guides').screenshot(path='/tmp/pt-guide-raise-mobile.png')
+    page.locator('[data-block-card="pt-both"] .pt-guides').screenshot(path='/tmp/pt-guide-stretch-mobile.png')
+    page.evaluate('window.scrollTo(0,0)')
     page.screenshot(path='/tmp/physical-therapy-mobile.png')
     page.get_by_role('button',name='Program',exact=True).click()
     expect(page.locator('#programList')).to_contain_text('3 sets')

@@ -26,6 +26,8 @@ Select **Physical Therapy** in **Your program** for a separate slant-board sessi
 - Single-leg calf stretches: 3 × 45 seconds per leg, with separate left/right timers and completion tracking for every set.
 - Single-leg calf raises: 3 × 10 per leg, with separate left/right actual reps and completion tracking for every set.
 
+Locally bundled, clearly labeled AI-generated movement illustrations show the two stretches and both lowered/raised calf-raise positions in the expandable guides.
+
 The session contains only these three exercises; strength cooldowns are not appended. Timers complete only their selected set/side. Drafts, notes, history, session corrections, and backups use the existing tracker. Strength and PT retain their own workout selection and display their own history. No existing completed session is migrated or rewritten.
 
 ## Run locally

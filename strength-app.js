@@ -176,7 +176,10 @@
   }
   function photo(id, large = false, variant = 0) {
     const m = movements[id];
-    if (therapy.movements[id]) return '';
+    if (therapy.movements[id]) {
+      const pose = m.guidePanels[variant] || m.guidePanels[0];
+      return `<span class="exercise-photo pt-reference" role="img" aria-label="${esc(m.name + ': ' + pose.label)}" style="--pt-column:${pose.panel % 2};--pt-row:${Math.floor(pose.panel / 2)}"><img src="assets/exercises/physical-therapy-reference.png" alt="" loading="lazy" width="1254" height="1254"></span>`;
+    }
     if (stretchMovements[id]) {
       const cell = {stretchA:0, stretchB:1, stretchC:variant ? 3 : 2, stretchD:4}[id];
       const description = id === 'stretchC' ? (variant ? 'both knees bent, heels flat' : 'back knee straight, heels flat') : 'reference position';
@@ -189,7 +192,7 @@
   }
   function guide(id) {
     const m = movements[id];
-    if (therapy.movements[id]) return `<div class="guide"><details><summary>Show movement guide</summary><p>${esc(m.guide)}</p></details></div>`;
+    if (therapy.movements[id]) return `<div class="guide"><details><summary>Show movement guide</summary><div class="guide-images pt-guides">${m.guidePanels.map((pose, i) => `<figure>${photo(id, true, i)}<figcaption>${esc(pose.label)}</figcaption></figure>`).join('')}</div><p class="guide-caption">AI-generated movement illustration${m.guidePanels.length > 1 ? 's' : ''}. Single-leg positions apply to either leg. Follow your physical therapist’s guidance.</p><p>${esc(m.guide)}</p></details></div>`;
     const imgs = stretchMovements[id] ? `<div class="guide-images stretch-guides">${photo(id, true)}${id === 'stretchC' ? photo(id, true, 1) : ''}</div><p class="guide-caption">Illustrative reference${id === 'stretchC' ? ': straight knee, then bent knees' : ''}. Follow your podiatrist’s instructions.</p>` : m.images ? `<div class="guide-images">${m.images.map((src,i) => `<img src="${src}" alt="${esc(m.name)} · position ${i+1}" loading="lazy" width="300" height="300">`).join('')}</div>` : `<div class="guide-images">${photo(id, true)}</div><p class="guide-caption">Illustrative reference pose. Follow the steps below for the complete movement.</p>`;
     const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(m.name + ' exercise tutorial')}`;
     return `<div class="guide"><a class="ytlink" href="${search}" target="_blank" rel="noopener noreferrer" aria-label="Search YouTube for ${esc(m.name)} tutorials">Search YouTube</a><details><summary>Show movement guide</summary>${imgs}<p>${esc(m.guide)}</p></details></div>`;
