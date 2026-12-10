@@ -1,6 +1,6 @@
-# Strength & Conditioning + Bangtao Prep
+# Strength & Conditioning, Physical Therapy + Bangtao Prep
 
-A mobile-first, static workout tracker with two independent programs. The program selector opens **Strength & Conditioning** by default and remembers your selection. **Bangtao Prep** remains available with its original workouts, seven-week progression, heel checks, rehab, timers, and history.
+A mobile-first, static workout tracker with three independent programs. The program selector opens **Strength & Conditioning** by default and remembers your selection. **Bangtao Prep** remains available with its original workouts, seven-week progression, heel checks, rehab, timers, and history.
 
 ## Strength & Conditioning
 
@@ -18,6 +18,16 @@ Choose any workout manually: Power Pull, Power Push, Power Legs, Push/obliques/c
 
 The source screenshots repeat some sets wording; these are normalized to one set count. Explicit exercise rest instructions override generic rest rows. The five-movement group remains intact. The incline bench press is completed separately before the Spiderman push-up and side-bend pairing. Existing sessions retain their original workout structure. Power Legs uses a barbell back squat in a rack; previous hack squat records remain available. Step-ups use a box.
 
+## Physical Therapy
+
+Select **Physical Therapy** in **Your program** for a separate slant-board session:
+
+- Both-leg calf stretches: 3 × 45 seconds with both legs together.
+- Single-leg calf stretches: 3 × 45 seconds per leg, with separate left/right timers and completion tracking for every set.
+- Single-leg calf raises: 3 × 10 per leg, with separate left/right actual reps and completion tracking for every set.
+
+The session contains only these three exercises; strength cooldowns are not appended. Timers complete only their selected set/side. Drafts, notes, history, session corrections, and backups use the existing tracker. Strength and PT retain their own workout selection and display their own history. No existing completed session is migrated or rewritten.
+
 ## Run locally
 
 No dependency installation or build is required for the app. From the repository root:
@@ -33,12 +43,12 @@ The entry point is `index.html`. The original Bangtao document is retained in `b
 Data stays in this browser and does not sync across devices. Keep the same site origin to retain access to existing history.
 
 - Existing Bangtao data continues to use `bangtao12` and `bangtao12_active_session`; its application code is unchanged.
-- New sessions and drafts use `strength_conditioning_v1`.
+- Strength and Physical Therapy sessions and drafts use `strength_conditioning_v1`; their workout IDs remain distinct. Existing records retain their saved prescriptions.
 - The selected program uses `conditioning_active_program`.
 
 Switching workouts or programs pauses the session timer and cancels active rest/exercise timers. Returning to the same session restores its entries. Within one program, changing tabs keeps timers running. Reloading the current session reconciles active timers against their deadlines. Finishing a workout allows partial logs after confirmation; use **Start another session** for a fresh workout, even on the same day.
 
-If browser storage is unavailable, changes remain in memory and the app shows a warning. When the same draft changes in another tab, saving is stopped to protect both copies; download a backup before leaving the page. The Progress tab offers session corrections and a backup of both programs. Restore currently requires a browser without existing workout data. Unreadable existing strength data is left intact. External media is not required for the new program. Bangtao's original YouTube tutorials still require Internet access.
+If browser storage is unavailable, changes remain in memory and the app shows a warning. When the same draft changes in another tab, saving is stopped to protect both copies; download a backup before leaving the page. The Progress tab offers session corrections and a backup of all three programs. Restore currently requires a browser without existing workout data. Unreadable existing strength data is left intact. External media is not required for the new program. Bangtao's original YouTube tutorials still require Internet access.
 
 ## Validation
 
@@ -61,6 +71,7 @@ python3 tests/weight_suggestions.py
 python3 tests/history_safety.py
 python3 tests/stretches.py
 python3 tests/calf_session.py
+python3 tests/physical_therapy.py
 ```
 
 To use another port or test deployment, set `BANGTAO_TEST_URL` to the app's full base URL, including its trailing slash. The tests use disposable browser contexts and synthetic logs. The smoke checks write screenshots under `/tmp`, outside the checkout.

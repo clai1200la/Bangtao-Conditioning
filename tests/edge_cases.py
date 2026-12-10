@@ -57,7 +57,8 @@ with sync_playwright() as p:
  page.locator('#notes').fill('Works without pictures')
  page.locator('#workoutChoice').select_option('powerLegs')
  page.locator('#todayPlan').evaluate('(el)=>el.querySelectorAll("img").forEach(i=>i.loading="eager")')
- expect(page.locator('#todayPlan .exercise-info .photo-fallback')).to_have_count(5)
+ # Five strength exercises and four cooldown guides can all fall back.
+ expect(page.locator('#todayPlan .exercise-info .photo-fallback')).to_have_count(9)
  page.locator('#workoutChoice').select_option('pullBiceps')
  expect(page.locator('#notes')).to_have_value('Works without pictures')
  # Corrupt stored JSON must remain untouched and the app must still render.
