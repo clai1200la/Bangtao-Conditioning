@@ -13,7 +13,7 @@ const btn=(action,label,cls='')=>`<button class="${cls}" data-do="${action}">${l
 const clock=seconds=>[Math.floor(seconds/60), seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
 const date=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})
 const options=(values,current,prefix='',suffix='')=>values.map(v=>`<option value="${v}" ${current===v?'selected':''}>${prefix}${v}${suffix}</option>`).join('')
-const coach=(pose,line)=>`<aside><img src="art/dog${pose}.webp" alt="Mochi in his gat and hanbok"><div><small>Master Mochi</small>${line}</div></aside>`
+const coach=(pose,line)=>`<aside><img src="art/dog${pose}.webp" alt="Master Benny in his gat and hanbok"><div><small>Master Benny</small>${line}</div></aside>`
 let state=JSON.parse(localStorage.getItem(key)||'null') || {week:1,logs:[],rest:60,sound:true,session:null}
 let page='home', selected, audio, lock
 const save=()=>localStorage.setItem(key,JSON.stringify(state))
@@ -30,7 +30,7 @@ function home(){
   const count=days.filter((_,i)=>done(i)).length
   const s=current()
   return `<section class="hero">
-    <small>Master Mochi’s training hall</small>
+    <small>Master Benny’s training hall</small>
     <h1>Hi, Lina!</h1>
     <p>${['Every master was once a beginner. Even I had to learn to sit.','One day down. Quiet effort makes a strong recruit.','Two days down. Even a mountain is climbed one paw at a time.','Three days complete. You have earned a very fine nap.'][count]}</p>
     <div class="row stamps">${days.map((_,i)=>`<span class="${done(i)?'earned':''}">${paw}</span>`).join('')} ${count} of 3 this week</div>
@@ -43,7 +43,7 @@ function home(){
     <div class="row meta">${timeIcon} 40–50 min <span>·</span> ${groups.flat().length} moves + stairs</div>
     ${btn('view-'+i,done(i)?'Repeat workout →':'View workout →','wide primary')}</div>
   </article>`).join('')}</div>
-  <div class="panel">${coach(4,'I’m Mochi, a warrior from Korea’s Joseon dynasty. You’re my new recruit, Lina. We train three days a week, with a day off between sessions. I take rest very seriously.')}</div>`
+  <div class="panel">${coach(4,'I’m Master Benny, a warrior from Korea’s Joseon dynasty. You’re my new recruit, Lina. We train three days a week, with a day off between sessions. I take rest very seriously.')}</div>`
 }
 function overview(){
   const groups=days[selected][2]
@@ -115,7 +115,7 @@ function history(){
 function render(){
   const l=state.logs.at(-1)
   main.innerHTML=page==='home'?home():page==='history'?history():page==='view'?overview():page==='train'?training():
-    `<div class="panel centered single"><img class="celebrate" src="art/dog7.webp" alt="Mochi celebrating"><h1>Well done, Lina!</h1><h3>${title(l.day)} · Week ${l.week}</h3>${summary(l)}<p>You kept a promise to yourself. Even the royal court would bow to that.</p>${btn('history','See progress','primary')}${btn('home','Workouts')}</div>`
+    `<div class="panel centered single"><img class="celebrate" src="art/dog7.webp" alt="Master Benny celebrating"><h1>Well done, Lina!</h1><h3>${title(l.day)} · Week ${l.week}</h3>${summary(l)}<p>You kept a promise to yourself. Even the royal court would bow to that.</p>${btn('history','See progress','primary')}${btn('home','Workouts')}</div>`
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.do===(page==='history'?'history':'home')))
   if(page==='train') wake()
   else lock?.release()
