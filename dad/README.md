@@ -32,9 +32,9 @@ Each exercise explains a complete rep or hold and how to count sides. A separate
 
 ## Data
 
-The only browser storage key used is `dad_workouts_v1`. It contains Dad’s settings, A/B drafts, history, walk draft and timer. The app never reads or changes the original application’s keys, and never calls `localStorage.clear()`.
+The workout storage key is `dad_workouts_v1`. It contains Dad’s settings, A/B drafts, history, walk draft and timer. The app never reads or changes the original application’s keys, and never calls `localStorage.clear()`.
 
-Records stay in this browser on this device; there are no accounts, backend, analytics or automatic sync. Back up regularly, especially before clearing browser data or switching devices. Downloaded JSON contains only Dad’s data. Restore requires empty Dad history/drafts; original-app data does not block restoration and is not touched. Restored timers are off.
+Records stay in this browser on this device; there are no accounts, backend or automatic sync. Page activity is stored separately in conditioning_visits_v1_dad. The footer opens local visit statistics with optional snapshot sharing and an off switch. Back up regularly, especially before clearing browser data or switching devices. Downloaded JSON contains only Dad’s data. Restore requires empty Dad history/drafts; original-app data does not block restoration and is not touched. Restored timers are off.
 
 Unreadable saved data is preserved. If storage fails or changes in another tab, new changes remain in memory and a visible warning asks the user to export before leaving. A recovery backup preserves the unreadable/conflicting Dad storage string separately where available.
 

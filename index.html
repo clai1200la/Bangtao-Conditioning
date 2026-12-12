@@ -11,6 +11,7 @@
   <script src="strength-data.js?v=20261209-1" defer></script>
   <script src="physical-therapy-data.js?v=20261209-pt-images" defer></script>
   <script src="strength-app.js?v=20261209-pt-images" defer></script>
+<script defer src="activity/visits.js" data-page="main"></script>
 </head>
 <body>
   <header class="program-switcher">
@@ -36,7 +37,7 @@
       </section>
       <section id="program" aria-labelledby="programTitle"><h1 id="programTitle">Your program</h1><p class="muted">Choose the session that fits your day. Targets stay fixed; log the reps and weights you actually use.</p><div id="programList"></div></section>
       <section id="library" aria-labelledby="libraryTitle"><h1 id="libraryTitle">Exercises</h1><label for="librarySearch">Search exercises</label><input type="search" id="librarySearch" placeholder="Exercise name"><label for="libraryFilter">Workout</label><select id="libraryFilter"><option value="">All workouts</option></select><p class="muted">Movement guides shared across your workouts. Sets and targets belong to each workout.</p><div id="libraryList"></div><p class="micro">Reference photos: <a href="assets/exercises/SOURCES.md">sources and credits</a>.</p></section>
-      <section id="progress" aria-labelledby="progressTitle"><h1 id="progressTitle">Progress</h1><div class="card summary-metrics"><div>Completed sessions <b id="logged" class="big">0</b></div></div><div id="history"></div><div class="card"><h2>Backup your data</h2><p class="muted">Download all programs’ data. Restore a backup in an empty browser.</p><button id="exportData" class="secondary">Download backup</button> <label class="backup-import">Restore backup <input id="importData" type="file" accept="application/json,.json"></label><p id="backupStatus" role="status" class="muted"></p></div></section>
+      <section id="progress" aria-labelledby="progressTitle"><h1 id="progressTitle">Progress</h1><p class="muted"><a href="activity/?page=main">Page activity</a> · Saved in this browser</p><div class="card summary-metrics"><div>Completed sessions <b id="logged" class="big">0</b></div></div><div id="history"></div><div class="card"><h2>Backup your data</h2><p class="muted">Download all programs’ data. Restore a backup in an empty browser.</p><button id="exportData" class="secondary">Download backup</button> <label class="backup-import">Restore backup <input id="importData" type="file" accept="application/json,.json"></label><p id="backupStatus" role="status" class="muted"></p></div></section>
     </div>
     <nav class="tabs" aria-label="Main navigation">
       <button data-tab="today" class="active" aria-current="page">Today</button><button data-tab="program">Program</button><button data-tab="library">Exercises</button><button data-tab="progress">Progress</button>

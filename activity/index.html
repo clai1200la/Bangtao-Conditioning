@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Page activity · Conditioning</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="dashboard.js" defer></script>
+</head>
+<body>
+<main>
+<header><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#204d42"/><path d="M8 21h7l4-11 5 20 3-9h5" stroke="#d6f7b5" stroke-width="2.5" fill="none" stroke-linejoin="round"/></svg> CONDITIONING</header>
+<h1>Page activity</h1>
+<p id="scope">Visits to workout pages in this browser only. Other devices can share a snapshot.</p>
+<nav aria-label="Workout page"><a href="?page=dad">Dad</a><a href="?page=lina">Lina</a><a href="?page=main">Main program</a></nav>
+<section hidden>
+<div class="top"><h2></h2><span id="mode"></span></div>
+<div id="last"></div>
+<div class="metrics">
+<div><strong id="week"></strong>Visits · 7 days</div>
+<div><strong id="month"></strong>Visits · 30 days</div>
+<div><strong id="days"></strong>Active days · 30 days</div>
+</div>
+<h3>Past seven days</h3>
+<div id="plot"></div>
+</section>
+<p id="info" role="status"></p>
+<div id="controls" hidden>
+<button id="share">Share snapshot ↗</button>
+<button id="toggle"></button>
+<button id="clear">Clear visits</button>
+<p>Anyone with a snapshot link can see this page’s displayed stats. The snapshot won’t update. Workout records stay private.</p>
+</div>
+<details>
+<summary>How visits are counted</summary>
+<p>Opening a workout page or returning after 30 minutes of inactivity starts a visit. Quick reloads count once. Last activity reflects the last visible page opening or interaction, sampled up to once a minute. This dashboard doesn’t count as a visit.</p>
+<p>Counts use calendar days. Only this browser stores visit times. No workout details or visitor identities are recorded here. A visit doesn’t confirm a workout. Earlier visits can’t be recovered.</p>
+</details>
+<a id="back" href="./"></a>
+<noscript>Enable JavaScript to see local page activity.</noscript>
+</main>
+</body>
+</html>

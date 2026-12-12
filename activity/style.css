@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6ef;color:#1c3831;font:16px/1.55 system-ui,sans-serif}
+main{width:min(700px,92%);margin:clamp(26px,6vw,70px) auto}
+header,.top,nav,#controls:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{font-size:12px;font-weight:750;letter-spacing:.15em}
+h1{font:normal clamp(41px,7vw,62px)/1 Georgia,serif;letter-spacing:-.05em;margin:32px 0 10px}
+p,#last{color:#52665f;margin:8px 0 20px}
+a{color:#204d42}
+button,nav a{font:600 14px system-ui;color:#204d42;cursor:pointer;text-decoration:none;background:white;border:1px solid #dbe2da;border-radius:28px;padding:12px 17px}
+button:hover,nav a:hover{border-color:#204d42}
+[aria-current],#share{background:#204d42;color:white}
+section{padding:clamp(18px,4vw,32px);border-radius:24px;background:white;border:1px solid #e0e6dd;margin:22px 0;box-shadow:0 5px 20px #203f3306}
+.top{justify-content:space-between}
+h2,h3{margin:0;letter-spacing:-.03em}
+h3{font-size:16px;margin:22px 0 14px}
+#mode{font-size:12px;font-weight:600;padding:5px 10px;border-radius:20px;background:#e5f2de}
+.metrics,#plot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:14px;color:#50615d}
+.metrics{border-block:1px solid #e4e8e3;padding:18px 0}
+strong{display:block;font-size:36px;color:#204d42;line-height:1.2}
+#plot{grid-template-columns:repeat(7,1fr);text-align:center}
+.bar{margin:7px auto;height:86px;width:min(70%,44px);border-radius:6px;background:linear-gradient(to top,#388470 var(--fill),#f0f4ef var(--fill))}
+#plot div:last-child .bar{background:linear-gradient(to top,#204d42 var(--fill),#e0eed8 var(--fill))}
+details,#controls p,#info{font-size:14px}
+#controls p{margin:2px 0 14px}
+details{border-top:1px solid #d6dfd5;padding:16px 0}
+summary{cursor:pointer;font-weight:600}
+#back{display:inline-block;margin-top:10px}
+@media(max-width:490px){nav,#controls:not([hidden]){gap:6px}button,nav a{padding:12px 10px;font-size:13px}.metrics,#plot{font-size:12px;gap:6px}strong{font-size:30px}h2{font-size:20px}}
+[hidden]{display:none!important}
