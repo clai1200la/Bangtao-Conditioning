@@ -14,6 +14,8 @@ with sync_playwright() as p:
     page.on("dialog", lambda d: d.accept())
     page.clock.install()
     assert page.goto(url).status == 200
+    assert page.locator(".hero small").inner_text().lower() == "master benny’s training hall"
+    assert "I’m Master Benny" in page.inner_text("main")
     page.evaluate("localStorage.setItem('strength_conditioning_v1','unchanged')")
 
     def click(action):
