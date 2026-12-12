@@ -44,6 +44,7 @@ with sync_playwright() as p:
                 page.fill("#weight", "15")
                 page.fill("#reps", "11")
                 click("home")
+                click("keep-home")
                 page.reload()
                 click("resume")
                 assert page.input_value("#reps") == "11"
@@ -107,8 +108,33 @@ with sync_playwright() as p:
     click("view-0")
     click("start-2")
     assert page.evaluate("steps().length") == 11
+    page.go_back()
+    click("close")
+    assert page.locator("#reps").is_visible()
+    click("finish")
+    click("history")
+    click("discard-history")
+    assert page.locator("details").count() == 3
+    page.reload()
+    assert not page.locator('[data-do="resume"]').count()
+    click("view-1")
+    click("start-3")
+    click("home")
+    click("keep-home")
     click("end")
     assert page.evaluate("state.logs.length") == 3
+    click("settings")
+    click("resetall")
+    click("close")
+    assert page.evaluate("state.logs.length") == 3
+    click("view-2")
+    click("start-3")
+    page.goto(url+"?reset=lina")
+    click("erase")
+    click("close")
+    page.reload()
+    assert page.evaluate("state") == dict(week=1,logs=[],rest=60,sound=True,session=None)
+    assert page.evaluate("localStorage.strength_conditioning_v1") == "unchanged"
     assert not errors, errors
     browser.close()
     print("Lina passed")

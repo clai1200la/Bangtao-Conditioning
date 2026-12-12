@@ -14,7 +14,8 @@ const clock=seconds=>[Math.floor(seconds/60), seconds%60].map(n=>String(n).padSt
 const date=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})
 const options=(values,current,prefix='',suffix='')=>values.map(v=>`<option value="${v}" ${current===v?'selected':''}>${prefix}${v}${suffix}</option>`).join('')
 const coach=(pose,line)=>`<aside><img src="art/dog${pose}.webp" alt="Master Benny in his gat and hanbok"><div><small>Master Benny</small>${line}</div></aside>`
-let state=JSON.parse(localStorage.getItem(key)||'null') || {week:1,logs:[],rest:60,sound:true,session:null}
+const defaults=()=>({week:1,logs:[],rest:60,sound:true,session:null})
+let state=JSON.parse(localStorage.getItem(key)||'null') || defaults()
 let page='home', selected, audio, lock
 const save=()=>localStorage.setItem(key,JSON.stringify(state))
 const done=(day,w=state.week)=>state.logs.some(l=>l.day===day && l.week===w)
@@ -35,7 +36,7 @@ function home(){
     <p>${['Every master was once a beginner. Even I had to learn to sit.','One day down. Quiet effort makes a strong recruit.','Two days down. Even a mountain is climbed one paw at a time.','Three days complete. You have earned a very fine nap.'][count]}</p>
     <div class="row stamps">${days.map((_,i)=>`<span class="${done(i)?'earned':''}">${paw}</span>`).join('')} ${count} of 3 this week</div>
   </section>
-  ${s?`<div class="row panel between"><b>Week ${s.week} · ${title(s.day)}</b>${btn('resume','Resume workout →','primary')}</div>`:''}
+  ${s?`<div class="panel"><b>Week ${s.week} · ${title(s.day)}</b><div class="row">${btn('resume','Resume workout','primary')}${btn('end','Discard')}</div></div>`:''}
   <div class="between row heading"><h2>This week’s workouts</h2>${weekly()}</div>
   <div class="grid">${days.map(([name,area,groups],i)=>`<article>
     <div class="cover"><img src="art/day${i}.webp" alt=""><small>Day ${i+1}${done(i)?' ✓':''}</small></div>
@@ -56,7 +57,7 @@ function overview(){
   }).join('')}</div>`).join('')}
   <div class="row between group">${btn('guide-15','Stair machine ↗')}<span>20 min</span></div>
   <p>Tap a move for form tips. Rest ${state.rest}s after each set, pair or both sides. Use light weights. Stop if anything hurts.</p>
-  ${current()?btn('resume','Resume '+title(current().day),'primary wide')+'<p>Finish or end your active session before starting another.</p>':btn('start-3','Start workout →','primary wide')+btn('start-2','Short on time? Do 2 sets + 20 min stairs','wide')}</div></div>`
+  ${current()?btn('resume','Resume '+title(current().day),'primary wide')+btn('end','Discard saved workout','wide'):btn('start-3','Start workout →','primary wide')+btn('start-2','Short on time? Do 2 sets + 20 min stairs','wide')}</div></div>`
 }
 function guide(id){
   const m=moves[id]
@@ -72,7 +73,7 @@ function training(){
   const s=current(), t=s.timer, {id,round,side,pair}=step(), m=moves[id], prev=last(id)
   const index=s.results.length, all=steps()
   const next=all[index+1]
-  const header=`<div class="single"><div class="row between">${btn('home','← Save & exit')}<b id="elapsed">${clock(elapsed(s))}</b>${btn('end','End session')}</div>
+  const header=`<div class="single"><div class="row between">${btn('home','← Leave workout')}<b id="elapsed">${clock(elapsed(s))}</b></div>
     <progress value="${index}" max="${all.length}"></progress>`
   if(t?.rest) return header+`<div class="panel centered"><small>Recovery · ${title(s.day)}</small><h2>Rest, recruit</h2>
     ${controls(t)}
@@ -95,7 +96,7 @@ function summary(l){
   const stairs=l.results.at(-1).seconds
   return `<p>${clock(l.seconds)} total · ${l.results.length-1} strength entries · ${clock(stairs)} stairs</p>`
 }
-function history(){
+function progressPage(){
   const logs=state.logs
   const records=new Map()
   for(const l of logs) for(const r of l.results) if(r.weight>0) records.set(r.id,Math.max(records.get(r.id)||0,r.weight))
@@ -114,10 +115,10 @@ function history(){
 }
 function render(){
   const l=state.logs.at(-1)
-  main.innerHTML=page==='home'?home():page==='history'?history():page==='view'?overview():page==='train'?training():
+  main.innerHTML=page==='home'?home():page==='history'?progressPage():page==='view'?overview():page==='train'?training():
     `<div class="panel centered single"><img class="celebrate" src="art/dog7.webp" alt="Master Benny celebrating"><h1>Well done, Lina!</h1><h3>${title(l.day)} · Week ${l.week}</h3>${summary(l)}<p>You kept a promise to yourself. Even the royal court would bow to that.</p>${btn('history','See progress','primary')}${btn('home','Workouts')}</div>`
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.do===(page==='history'?'history':'home')))
-  if(page==='train') wake()
+  if(page==='train'){markWorkout();wake()}
   else lock?.release()
   tick()
 }
@@ -126,15 +127,28 @@ function navigate(to){
   render()
   window.scrollTo(0,0)
 }
-function popup(content){
-  modal.innerHTML=content+btn('close','Close','wide')
+function popup(content,cancel='Close'){
+  modal.innerHTML=content+btn('close',cancel,'wide')
   modal.showModal()
 }
 function settings(){
   popup(`<h2>Settings</h2><label class="row between">Rest timer<select id="rest">${options([30,45,60,90],state.rest,'',' sec')}</select></label>
   <label class="row between">Timer sound & vibration<input type="checkbox" id="sound" ${state.sound?'checked':''}></label>
   <p>Lina’s progress lives in this browser on this device. Save a backup before switching devices or clearing data.</p>
-  ${btn('backup','Download backup','primary wide')}<label class="file">Restore Lina’s backup<input type="file" accept=".json" id="restore"></label>`)
+  ${btn('backup','Download backup','primary wide')}<label class="file">Restore Lina’s backup<input type="file" accept=".json" id="restore"></label>
+  ${btn('resetall','Reset all Lina data','wide')}`)
+}
+function resetPrompt(){
+  popup(`<h2>Reset everything for Lina?</h2>
+    <p>This permanently clears Lina’s workout history, unfinished workout, personal bests and settings in this browser. You’ll start at Week 1. Other programs stay unchanged.</p>
+    ${btn('backup','Download history first','wide')}
+    ${btn('erase','Reset all Lina data','secondary wide')}`,'Cancel')
+}
+function leavePrompt(destination){
+  popup(`<h2>Leave this workout?</h2>
+    <p>Discard this session to start fresh next time. Completed workouts will stay saved.</p>
+    ${btn('discard-'+destination,'Discard & leave','primary wide')}
+    ${btn('keep-'+destination,'Save for later','secondary wide')}`,'Keep working out')
 }
 function timer(total,rest=false){
   return {total,left:total,rest,end:rest?Date.now()+total*1000:0}
@@ -258,8 +272,21 @@ document.addEventListener('click',e=>{
   }
   switch(action){
     case 'home':case 'history':
-      if(page==='train'){pause(s);save()}
+      if(page==='train')return leavePrompt(action)
       return navigate(action)
+    case 'discard':case 'keep':
+      modal.close()
+      if(action==='keep')pause(s)
+      else state.session=null
+      save()
+      return navigate(arg)
+    case 'resetall':return resetPrompt()
+    case 'erase':
+      modal.close()
+      state=defaults()
+      localStorage.removeItem(key)
+      navigate('home')
+      return popup('<h2>Ready for Week 1</h2><p>Lina’s data has been reset in this browser.</p>')
     case 'view':selected=Number(arg);return navigate('view')
     case 'guide':return popup('<h2>'+moves[arg].name+'</h2>'+guide(Number(arg)))
     case 'close':return modal.close()
@@ -304,6 +331,23 @@ document.addEventListener('click',e=>{
   save()
   render()
 })
+// Keep the browser Back button on the same exit flow as the workout controls.
+function markWorkout(){
+  if(!history.state?.linaWorkout)history.pushState({linaWorkout:true},'')
+}
+window.addEventListener('popstate',()=>{
+  if(page!=='train')return
+  markWorkout()
+  if(modal.open)modal.close()
+  else leavePrompt('home')
+})
+window.addEventListener('storage',event=>{
+  if(event.key===key && event.newValue===null)location.reload()
+})
 if(current()?.since)page='train'
 render()
+if(new URLSearchParams(location.search).get('reset')==='lina'){
+  history.replaceState(history.state,'',location.pathname)
+  resetPrompt()
+}
 setInterval(tick,250)
