@@ -36,6 +36,7 @@ function home(){
     <p>${['Every master was once a beginner. Even I had to learn to sit.','One day down. Quiet effort makes a strong recruit.','Two days down. Even a mountain is climbed one paw at a time.','Three days complete. You have earned a very fine nap.'][count]}</p>
     <div class="row stamps">${days.map((_,i)=>`<span class="${done(i)?'earned':''}">${paw}</span>`).join('')} ${count} of 3 this week</div>
   </section>
+  ${storyLink()}
   ${s?`<div class="panel"><b>Week ${s.week} · ${title(s.day)}</b><div class="row">${btn('resume','Resume workout','primary')}${btn('end','Discard')}</div></div>`:''}
   <div class="between row heading"><h2>This week’s workouts</h2>${weekly()}</div>
   <div class="grid">${days.map(([name,area,groups],i)=>`<article>
@@ -57,7 +58,7 @@ function overview(){
   }).join('')}</div>`).join('')}
   <div class="row between group">${btn('guide-15','Stair machine ↗')}<span>20 min</span></div>
   <p>Tap a move for form tips. Rest ${state.rest}s after each set, pair or both sides. Use light weights. Stop if anything hurts.</p>
-  ${current()?btn('resume','Resume '+title(current().day),'primary wide')+btn('end','Discard saved workout','wide'):btn('start-3','Start workout →','primary wide')+btn('start-2','Short on time? Do 2 sets + 20 min stairs','wide')}</div></div>`
+  ${current()?btn('resume','Resume '+title(current().day),'primary wide')+btn('end','Discard saved workout','wide'):btn('start-3','Start workout →','primary wide')}</div></div>`
 }
 function guide(id){
   const m=moves[id]
@@ -103,6 +104,8 @@ function progressPage(){
   const complete=w=>days.every((_,i)=>done(i,w))
   return `<div class="single"><h1>My progress</h1>
   ${coach(4,logs.length?`${logs.length} workouts in the books. Progress is the habit of returning.`:'A blank scroll is a fine place to begin.')}
+  ${report(reportWeek??logs.at(-1)?.week??state.week)}
+  ${storyLink()}
   <section class="panel"><h3>Four-week calendar</h3>
   ${[1,2,3,4].map(w=>`<div class="row between group"><b>Week ${w}</b>${days.map((_,d)=>{
     const l=logs.find(l=>l.day===d&&l.week===w)
@@ -115,8 +118,8 @@ function progressPage(){
 }
 function render(){
   const l=state.logs.at(-1)
-  main.innerHTML=page==='home'?home():page==='history'?progressPage():page==='view'?overview():page==='train'?training():
-    `<div class="panel centered single"><img class="celebrate" src="art/dog7.webp" alt="Master Benny celebrating"><h1>Well done, Lina!</h1><h3>${title(l.day)} · Week ${l.week}</h3>${summary(l)}<p>You kept a promise to yourself. Even the royal court would bow to that.</p>${btn('history','See progress','primary')}${btn('home','Workouts')}</div>`
+  main.innerHTML=page==='home'?home():page==='history'?progressPage():page==='story'?story():page==='view'?overview():page==='train'?training():
+    `<div class="panel centered single"><img class="celebrate" src="art/dog7.webp" alt="Master Benny celebrating"><h1>Well done, Lina!</h1><h3>${title(l.day)} · Week ${l.week}</h3>${summary(l)}<p>You kept a promise to yourself. Even the royal court would bow to that.</p>${storyLink()}${btn('report-'+l.week,'Weekly report','primary wide')}${btn('home','Workouts')}</div>`
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.do===(page==='history'?'history':'home')))
   if(page==='train'){markWorkout();wake()}
   else lock?.release()
@@ -180,6 +183,7 @@ function finish(){
     state.logs.push({week:s.week,day:s.day,seconds:elapsed(s),date:Date.now(),results:s.results})
     if(days.every((_,i)=>done(i,s.week))&&s.week<4)state.week=s.week+1
     state.session=null
+    reportWeek=s.week
     save()
     return navigate('complete')
   }
@@ -237,6 +241,11 @@ document.addEventListener('input',e=>{
 })
 document.addEventListener('change',async e=>{
   const el=e.target
+  if(el.id==='reportWeek'){
+    reportWeek=Number(el.value)
+    render()
+    return
+  }
   if(el.id==='restore'&&el.files.length){
     try{
       const data=JSON.parse(await el.files[0].text())
@@ -284,9 +293,12 @@ document.addEventListener('click',e=>{
     case 'erase':
       modal.close()
       state=defaults()
+      reportWeek=undefined
       localStorage.removeItem(key)
       navigate('home')
       return popup('<h2>Ready for Week 1</h2><p>Lina’s data has been reset in this browser.</p>')
+    case 'story':return navigate('story')
+    case 'report':reportWeek=Number(arg);return navigate('history')
     case 'view':selected=Number(arg);return navigate('view')
     case 'guide':return popup('<h2>'+moves[arg].name+'</h2>'+guide(Number(arg)))
     case 'close':return modal.close()
@@ -300,7 +312,7 @@ document.addEventListener('click',e=>{
       return
     }
     case 'start':
-      state.session={week:state.week,day:selected,sets:Number(arg),results:[],seconds:0,since:Date.now()}
+      state.session={week:state.week,day:selected,sets:3,results:[],seconds:0,since:Date.now()}
       save()
       return navigate('train')
     case 'resume':

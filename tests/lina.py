@@ -28,6 +28,10 @@ with sync_playwright() as p:
         page.set_viewport_size({"width": width, "height": 844})
         fits()
     page.set_viewport_size({"width": 390, "height": 844})
+    click("story")
+    assert page.locator(".chapter img").count()==1
+    fits()
+    click("home")
     click("settings")
     page.select_option("#rest", "45")
     click("close")
@@ -87,6 +91,15 @@ with sync_playwright() as p:
         click("home")
     page.reload()
     assert page.input_value("#week") == "2"
+    click("story")
+    assert page.locator(".chapter img").count()==2
+    click("report-1")
+    assert page.locator(".stats b").first.inner_text()=="3"
+    assert page.locator(".stats b").last.inner_text()=="60"
+    page.select_option("#reportWeek","2")
+    assert page.locator(".stats b").first.inner_text()=="0"
+    fits()
+    page.select_option("#reportWeek","1")
     click("history")
     fits()
     assert page.locator("details").count() == 3
@@ -106,8 +119,9 @@ with sync_playwright() as p:
     assert page.evaluate("localStorage.strength_conditioning_v1") == "unchanged"
     click("home")
     click("view-0")
-    click("start-2")
-    assert page.evaluate("steps().length") == 11
+    assert page.locator('[data-do^="start-"]').count() == 1
+    click("start-3")
+    assert page.evaluate("steps().length") == 16
     page.go_back()
     click("close")
     assert page.locator("#reps").is_visible()
@@ -135,6 +149,27 @@ with sync_playwright() as p:
     page.reload()
     assert page.evaluate("state") == dict(week=1,logs=[],rest=60,sound=True,session=None)
     assert page.evaluate("localStorage.strength_conditioning_v1") == "unchanged"
+    page.evaluate("""() => {
+        for (let week=1; week<=4; week++) {
+            for (const day of [0,0,1]) state.logs.push({day,week,date:Date.now(),seconds:1200,results:[{id:15,seconds:1200}]})
+            if(journeyLevel()!==week-1) throw Error("Duplicate day unlocked a chapter")
+            state.logs.push({...state.logs.at(-1),day:2})
+        }
+        save()
+    }""")
+    page.reload()
+    click("story")
+    assert "Welcome to the Royal Guard" in page.inner_text("main")
+    assert page.locator(".chapter img").count()==4
+    assert page.evaluate("Promise.all([...document.images].map(img=>img.decode())).then(()=>true)")
+    fits()
+    click("home")
+    click("view-0")
+    click("start-3")
+    page.route("**/?check=*", lambda route:route.fulfill(content_type="text/html",body='<script src="app.js?v=next"></script>'))
+    page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+    page.locator("#upgrade").wait_for()
+    assert page.locator("#reps").is_visible()
     assert not errors, errors
     browser.close()
     print("Lina passed")
