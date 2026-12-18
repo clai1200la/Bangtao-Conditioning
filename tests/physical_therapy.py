@@ -76,7 +76,7 @@ with sync_playwright() as p:
         key=f'pt-both:{r}:slantBothStretch:both'
         page.locator(f'[data-action="exerciseTimer"][data-key="{key}"]').click()
         expect(page.locator('#exerciseCount')).to_have_text('00:45')
-        expect(page.locator('#exerciseLabel')).to_contain_text('both legs')
+        expect(page.locator('#exerciseLabel')).to_have_text('Slant-board calf stretch · both legs')
         page.evaluate('window.testNow+=45001')
         expect(page.locator(f'[data-field="{key}"][data-prop="done"]')).to_be_checked()
         assert page.locator('[data-block-card="pt-both"] [data-prop=done]:checked').count()==r+1

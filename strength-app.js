@@ -427,7 +427,7 @@
     if (timer) {
       const seconds = Math.ceil((timer.end-Date.now())/1000);
       const side = timer.key.split(':')[3];
-      const timerLabel = timer.lowering ? `Lower heel · ${side} · one rep` : movements[timer.exercise].name + (stretchMovements[timer.exercise] || therapy.movements[timer.exercise] ? ` · ${side === 'both' ? 'both legs' : side}` : '');
+      const timerLabel = timer.exercise === 'slantBothStretch' ? movements[timer.exercise].name : timer.lowering ? `Lower heel · ${side} · one rep` : movements[timer.exercise].name + (stretchMovements[timer.exercise] || therapy.movements[timer.exercise] ? ` · ${side === 'both' ? 'both legs' : side}` : '');
       if ($('exerciseLabel').textContent !== timerLabel) $('exerciseLabel').textContent = timerLabel;
       if ($('exerciseCount').textContent !== fmt(seconds)) $('exerciseCount').textContent = fmt(seconds);
       if (seconds <= 0) {
