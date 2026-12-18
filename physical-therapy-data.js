@@ -44,12 +44,13 @@ window.PHYSICAL_THERAPY_PROGRAM = {
     }
   },
   workouts: [{
-    id: 'physicalTherapy', program: 'physicalTherapy', name: 'Physical Therapy', minutes: 20,
-    instructions: '3 sets per exercise. Stretch daily and do heel raises 4 times a week. Follow your therapist’s schedule for the green band. Log the prescribed side or sides separately.',
+    id: 'physicalTherapy', program: 'physicalTherapy', name: 'Physical Therapy', minutes: 22,
+    instructions: '3 sets per exercise. Do the two wall stretches daily and do heel raises 4 times a week. Follow your therapist’s schedule for the green band. Track both legs together for the 45-second stretch and individual sides separately.',
     blocks: [
       { id: 'pt-single-raise', kind: 'single', rounds: 3, rest: 0, entries: [{exercise:'heelRaiseSlow', target:10, eachSide:true, lowering:5, note:'4 times a week · Keep the knee straight. Lower for 5 seconds on every rep.'}] },
       { id: 'pt-bent', kind: 'single', rounds: 3, rest: 0, isHold:true, entries: [{exercise:'wallCalfBent', target:30, timed:true, eachSide:true, note:'Daily · Slant board · Keep the back knee bent.'}] },
       { id: 'pt-straight', kind: 'single', rounds: 3, rest: 0, isHold:true, entries: [{exercise:'wallCalfStraight', target:30, timed:true, eachSide:true, note:'Daily · Slant board · Keep the back knee straight.'}] },
+      { id: 'pt-both', kind: 'single', rounds: 3, rest: 0, isHold:true, entries: [{exercise:'slantBothStretch', target:45, timed:true, note:'Both feet together on the slant board · One timer per set.'}] },
       { id: 'pt-inversion', kind: 'single', rounds: 3, rest: 0, entries: [{exercise:'bandInversion', target:10, eachSide:true, note:'Green loop band · Turn inward and control the return.'}] },
       { id: 'pt-eversion', kind: 'single', rounds: 3, rest: 0, entries: [{exercise:'bandEversion', target:10, eachSide:true, note:'Green loop band · Turn outward and control the return.'}] }
     ]

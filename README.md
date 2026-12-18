@@ -20,10 +20,11 @@ The source screenshots repeat some sets wording; these are normalized to one set
 
 ## Physical Therapy
 
-Select **Physical Therapy** in **Your program**. The five exercises have independent left and right fields for the prescribed side or sides.
+Select **Physical Therapy** in **Your program**. The six exercises include separate left and right tracking for single-leg movements.
 
 - Single-leg heel raises on a slant board, 3 × 10 four times a week. The five-second lowering timer cues one rep. Check Done manually after each set.
 - Bent-knee and straight-knee wall calf stretches on a slant board, each 3 × 30 seconds daily. A timer completes only its selected set and side.
+- Both-leg slant-board calf stretch, 3 × 45 seconds with one timer per set.
 - Seated inversion and ankle eversion, each 3 × 10 with a green loop band. Weekly frequency is unspecified.
 
 New sessions use the updated plan. Earlier sessions retain their original prescriptions. An earlier draft can be saved as partial before starting the new plan.

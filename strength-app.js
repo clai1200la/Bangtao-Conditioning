@@ -155,6 +155,11 @@
     }
     // Add cooldowns to unfinished sessions only. Saved session prescriptions stay unchanged.
     if (draft && !current.complete) current.prescription = withStretches(sessionWorkout(current));
+    // Five-exercise drafts share all existing field keys with the updated plan.
+    if (draft && !current.complete && current.workout === 'physicalTherapy' &&
+        current.prescription.blocks.map(b => b.id).join(',') === 'pt-single-raise,pt-bent,pt-straight,pt-inversion,pt-eversion') {
+      current.prescription = withStretches(plannedWorkout());
+    }
     const template = makeSession(sessionWorkout(current));
     for (const [key, field] of Object.entries(template.fields)) if (!current.fields[key]) current.fields[key] = field;
   }
@@ -225,8 +230,8 @@
     $('workoutSummary').textContent = `${w.blocks.filter(b => !b.isStretch).reduce((n,b) => n+b.entries.length,0)} exercises · est. ${w.minutes} min${w.blocks.some(b => b.isStretch) ? ' + 10½ min stretches' : ''} · choose at your own pace`;
     $('weightHint').hidden = !Object.values(current.fields).some(field => field.weightSuggested === true && field.weight !== '' && field.weight != null);
     $('sessionStatus').innerHTML = current.complete ? `<div class="saved-message">✓ Workout saved. <button class="secondary" data-action="newSession">Start another session</button></div>` : (state.drafts[w.id] ? `<p class="micro">Draft from ${esc(current.date)}</p>${current.date !== day() ? '<button class="secondary" data-action="newDraft">Start a new session</button>' : ''}` : '');
-    if (w.id === 'physicalTherapy' && w.blocks.some(b => b.id === 'pt-both')) {
-      $('sessionStatus').insertAdjacentHTML('beforeend', '<p class="warning">This session uses the previous plan. Start a new session for the updated five exercises.</p>');
+    if (w.id === 'physicalTherapy' && (!w.blocks.some(b => b.id === 'pt-both') || !w.blocks.some(b => b.id === 'pt-bent'))) {
+      $('sessionStatus').insertAdjacentHTML('beforeend', '<p class="warning">This session uses the previous plan. Start a new session for the updated six exercises.</p>');
       if (!current.complete && !$('sessionStatus').querySelector('[data-action="newDraft"]')) {
         $('sessionStatus').insertAdjacentHTML('beforeend', '<button class="secondary" data-action="newDraft">Start updated plan</button>');
       }
