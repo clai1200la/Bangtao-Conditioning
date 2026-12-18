@@ -24,51 +24,62 @@ with sync_playwright() as p:
     page.locator('#programChoice').select_option('physicalTherapy')
     expect(page).to_have_title('Physical Therapy')
     expect(page.locator('#todayTitle')).to_have_text('Physical Therapy')
-    expect(page.locator('#workoutSummary')).to_contain_text('3 exercises')
+    expect(page.locator('#workoutSummary')).to_contain_text('5 exercises')
     assert page.locator('#workoutChoice option').count()==1
-    assert page.locator('[data-block-card]').count()==3
-    assert page.locator('#todayPlan input[data-prop="done"]').count()==15
-    assert page.locator('#todayPlan [data-action="exerciseTimer"]').count()==9
-    for block,count,value in [('pt-both',3,'45'),('pt-single-stretch',6,'45'),('pt-single-raise',6,'10')]:
+    assert page.locator('[data-block-card]').count()==5
+    assert page.locator('#todayPlan input[data-prop="done"]').count()==30
+    assert page.locator('#todayPlan [data-action="exerciseTimer"]').count()==18
+    for block,count,value in [('pt-bent',6,'30'),('pt-straight',6,'30'),('pt-single-raise',6,'10'),('pt-inversion',6,'10'),('pt-eversion',6,'10')]:
         fields=page.locator(f'[data-block-card="{block}"] [data-prop="reps"]')
         assert fields.count()==count
         assert fields.evaluate_all('(xs)=>xs.every(x=>x.value==='+json.dumps(value)+')')
+    expect(page.locator('#todayPlan')).not_to_contain_text('45-second')
+    expect(page.locator('#todayPlan')).to_contain_text('4 times a week')
+    for block in ('pt-inversion','pt-eversion'):
+        expect(page.locator(f'[data-block-card="{block}"]')).to_contain_text('Green loop band')
     # Every guide has the correct pose(s), loads the local illustration, and fits mobile.
-    for block in ('pt-both','pt-single-stretch','pt-single-raise'):
+    for block in ('pt-bent','pt-straight','pt-single-raise','pt-inversion','pt-eversion'):
         page.locator(f'[data-block-card="{block}"] summary').click()
-    expect(page.locator('#todayPlan .pt-guides figure')).to_have_count(4)
+    expect(page.locator('#todayPlan .pt-guides figure')).to_have_count(6)
     expect(page.locator('[data-block-card="pt-single-raise"] .pt-guides')).to_contain_text('heel lowered')
     expect(page.locator('[data-block-card="pt-single-raise"] .pt-guides')).to_contain_text('heel lifted')
-    page.wait_for_function('Array.from(document.querySelectorAll("#todayPlan .pt-reference img")).every(i => i.complete && i.naturalWidth > 0)')
+    page.wait_for_function('Array.from(document.querySelectorAll("#todayPlan .pt-guides img")).every(i => i.complete && i.naturalWidth > 0)')
     assert page.locator('#todayPlan .photo-fallback').count()==0
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.locator('[data-block-card="pt-single-raise"] .pt-guides').screenshot(path='/tmp/pt-guide-raise-mobile.png')
-    page.locator('[data-block-card="pt-both"] .pt-guides').screenshot(path='/tmp/pt-guide-stretch-mobile.png')
+    page.locator('[data-block-card="pt-bent"] .pt-guides').screenshot(path='/tmp/pt-guide-stretch-mobile.png')
     page.evaluate('window.scrollTo(0,0)')
     page.screenshot(path='/tmp/physical-therapy-mobile.png')
     page.get_by_role('button',name='Program',exact=True).click()
     expect(page.locator('#programList')).to_contain_text('3 sets')
     assert page.locator('#programList article').count()==1
     page.get_by_role('button',name='Exercises',exact=True).click()
-    assert page.locator('#libraryList article').count()==3
+    assert page.locator('#libraryList article').count()==5
     page.locator('#librarySearch').fill('raise')
     assert page.locator('#libraryList article:visible').count()==1
     page.get_by_role('button',name='Today',exact=True).click()
     # Each timer completes only its specific set and side.
     page.evaluate('window.testNow=Date.now(); Date.now=()=>window.testNow')
-    for block,exercise,sides in [('pt-both','slantBothStretch',['both']),('pt-single-stretch','slantSingleStretch',['left','right'])]:
+    for block,exercise,sides in [('pt-bent','wallCalfBent',['left','right']),('pt-straight','wallCalfStraight',['left','right'])]:
         for r in range(3):
             for side in sides:
                 key=f'{block}:{r}:{exercise}:{side}'
                 page.locator(f'[data-action="exerciseTimer"][data-key="{key}"]').click()
-                expect(page.locator('#exerciseCount')).to_have_text('00:45')
+                expect(page.locator('#exerciseCount')).to_have_text('00:30')
                 expect(page.locator('#exerciseLabel')).to_contain_text('both legs' if side=='both' else side)
-                page.evaluate('window.testNow+=45001')
+                page.evaluate('window.testNow+=30001')
                 expect(page.locator(f'[data-field="{key}"][data-prop="done"]')).to_be_checked()
                 if side=='left':
                     expect(page.locator(f'[data-field="{block}:{r}:{exercise}:right"][data-prop="done"]')).not_to_be_checked()
-    left='pt-single-raise:0:slantSingleRaise:left'
-    right='pt-single-raise:0:slantSingleRaise:right'
+    for button in page.locator('[data-lowering]').all():
+        button.click()
+        expect(page.locator('#exerciseCount')).to_have_text('00:05')
+        page.evaluate('window.testNow+=5001')
+        expect(page.locator('#exerciseTimer')).to_be_hidden()
+    assert page.locator('[data-block-card="pt-single-raise"] [data-prop=done]:checked').count()==0
+    assert page.locator('#todayPlan [data-prop=done]:checked').count()==12
+    left='pt-single-raise:0:heelRaiseSlow:left'
+    right='pt-single-raise:0:heelRaiseSlow:right'
     page.locator(f'[data-field="{left}"][data-prop="reps"]').fill('8')
     page.locator(f'[data-field="{right}"][data-prop="reps"]').fill('9')
     page.locator(f'[data-field="{left}"][data-prop="done"]').check()
@@ -148,5 +159,20 @@ with sync_playwright() as p:
     expect(third.locator('#notes')).to_have_value('PT through Bangtao')
     expect(third.locator('#exerciseTimer')).to_be_hidden()
     assert third.locator('iframe').count()==0
+    # A pre-update draft can still be archived without losing its original fields.
+    third.evaluate("""key=>{
+      const state=JSON.parse(localStorage.getItem(key))
+      const d=state.drafts.physicalTherapy
+      d.prescription.blocks=[{id:'pt-both',kind:'single',rounds:3,rest:0,isHold:true,entries:[{exercise:'slantBothStretch',target:45,timed:true}]}]
+      d.fields={'pt-both:0:slantBothStretch:both':{reps:'45',done:true,weight:''}}
+      localStorage.setItem(key,JSON.stringify(state))
+    }""", KEY)
+    third.on('dialog',lambda d:d.accept())
+    third.reload()
+    third.get_by_role('button',name='Start updated plan').click()
+    expect(third.locator('[data-block-card]')).to_have_count(5)
+    archived=third.evaluate('(key)=>JSON.parse(localStorage.getItem(key)).sessions.at(-1)', KEY)
+    assert archived['notes']=='PT through Bangtao'
+    assert archived['fields']['pt-both:0:slantBothStretch:both']['done']
     browser.close()
-print('PASS: PT prescriptions, all nine side/set timers, independent reps, reload, switches, old history unchanged, backups/restore, 320/390/1440 layouts, storage failure, no JS errors.')
+print('PASS: PT prescriptions, 12 holds and 6 lowering timers, independent reps, reload, switches, old history unchanged, backups/restore, 320/390/1440 layouts, storage failure, no JS errors.')

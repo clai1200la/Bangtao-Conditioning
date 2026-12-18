@@ -20,15 +20,13 @@ The source screenshots repeat some sets wording; these are normalized to one set
 
 ## Physical Therapy
 
-Select **Physical Therapy** in **Your program** for a separate slant-board session:
+Select **Physical Therapy** in **Your program**. The five exercises have independent left and right fields for the prescribed side or sides.
 
-- Both-leg calf stretches: 3 × 45 seconds with both legs together.
-- Single-leg calf stretches: 3 × 45 seconds per leg, with separate left/right timers and completion tracking for every set.
-- Single-leg calf raises: 3 × 10 per leg, with separate left/right actual reps and completion tracking for every set.
+- Single-leg heel raises on a slant board, 3 × 10 four times a week. The five-second lowering timer cues one rep. Check Done manually after each set.
+- Bent-knee and straight-knee wall calf stretches on a slant board, each 3 × 30 seconds daily. A timer completes only its selected set and side.
+- Seated inversion and ankle eversion, each 3 × 10 with a green loop band. Weekly frequency is unspecified.
 
-Locally bundled, clearly labeled AI-generated movement illustrations show the two stretches and both lowered/raised calf-raise positions in the expandable guides.
-
-The session contains only these three exercises; strength cooldowns are not appended. Timers complete only their selected set/side. Drafts, notes, history, session corrections, and backups use the existing tracker. Strength and PT retain their own workout selection and display their own history. No existing completed session is migrated or rewritten.
+New sessions use the updated plan. Earlier sessions retain their original prescriptions. An earlier draft can be saved as partial before starting the new plan.
 
 ## Run locally
 

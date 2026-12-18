@@ -178,6 +178,8 @@
     const m = movements[id];
     if (therapy.movements[id]) {
       const pose = m.guidePanels[variant] || m.guidePanels[0];
+      if (pose.stance !== undefined) return photo('stretchC', large, pose.stance === 3 ? 1 : 0);
+      if (pose.file) return `<img class="exercise-photo" src="assets/exercises/${esc(pose.file)}" alt="${esc(pose.label)}" loading="lazy">`;
       return `<span class="exercise-photo pt-reference" role="img" aria-label="${esc(m.name + ': ' + pose.label)}" style="--pt-column:${pose.panel % 2};--pt-row:${Math.floor(pose.panel / 2)}"><img src="assets/exercises/physical-therapy-reference.png" alt="" loading="lazy" width="1254" height="1254"></span>`;
     }
     if (stretchMovements[id]) {
@@ -214,7 +216,8 @@
     };
     const reps = input('reps', entry.timed ? 'SECONDS' : 'ACTUAL REPS', f.reps, entry.target === 'failure' ? 'Actual' : '');
     const weights = m.weighted ? input('weight', (m.weightUnit || 'lb').toUpperCase(), f.weight, '—') : '<span></span>';
-    return `<div class="log-row">${side !== 'both' ? `<span class="side-name">${side === 'left' ? 'Left' : 'Right'}</span>` : ''}${reps}${weights}<label class="check-label">DONE<input class="set-complete" type="checkbox" data-field="${key}" data-prop="done" aria-label="${esc(label+' complete')}" ${f.done ? 'checked' : ''} ${disabled}></label></div>${entry.timed ? `<button class="full timed-button secondary" data-action="exerciseTimer" data-key="${key}" ${disabled}>${block.isStretch || block.isHold ? `Start timer · ${side === 'both' ? 'both legs' : side} · set ${round+1}` : `Start ${esc(m.name)} timer`}</button>` : ''}`;
+    const pace = entry.lowering ? `<button class="full timed-button secondary" data-action="exerciseTimer" data-key="${key}" data-lowering="${esc(entry.lowering)}" ${disabled}>Lower · ${esc(entry.lowering)}s for one rep · ${side} · set ${round+1}</button>` : '';
+    return `<div class="log-row">${side !== 'both' ? `<span class="side-name">${side === 'left' ? 'Left' : 'Right'}</span>` : ''}${reps}${weights}<label class="check-label">DONE<input class="set-complete" type="checkbox" data-field="${key}" data-prop="done" aria-label="${esc(label+' complete')}" ${f.done ? 'checked' : ''} ${disabled}></label></div>${entry.timed ? `<button class="full timed-button secondary" data-action="exerciseTimer" data-key="${key}" ${disabled}>${block.isStretch || block.isHold ? `Start timer · ${side === 'both' ? 'both legs' : side} · set ${round+1}` : `Start ${esc(m.name)} timer`}</button>` : pace}`;
   }
   function renderToday() {
     const w = workout();
@@ -222,6 +225,12 @@
     $('workoutSummary').textContent = `${w.blocks.filter(b => !b.isStretch).reduce((n,b) => n+b.entries.length,0)} exercises · est. ${w.minutes} min${w.blocks.some(b => b.isStretch) ? ' + 10½ min stretches' : ''} · choose at your own pace`;
     $('weightHint').hidden = !Object.values(current.fields).some(field => field.weightSuggested === true && field.weight !== '' && field.weight != null);
     $('sessionStatus').innerHTML = current.complete ? `<div class="saved-message">✓ Workout saved. <button class="secondary" data-action="newSession">Start another session</button></div>` : (state.drafts[w.id] ? `<p class="micro">Draft from ${esc(current.date)}</p>${current.date !== day() ? '<button class="secondary" data-action="newDraft">Start a new session</button>' : ''}` : '');
+    if (w.id === 'physicalTherapy' && w.blocks.some(b => b.id === 'pt-both')) {
+      $('sessionStatus').insertAdjacentHTML('beforeend', '<p class="warning">This session uses the previous plan. Start a new session for the updated five exercises.</p>');
+      if (!current.complete && !$('sessionStatus').querySelector('[data-action="newDraft"]')) {
+        $('sessionStatus').insertAdjacentHTML('beforeend', '<button class="secondary" data-action="newDraft">Start updated plan</button>');
+      }
+    }
     if (w.id === 'pushCore' && !w.blocks.some(block => block.id === '1a')) $('sessionStatus').insertAdjacentHTML('beforeend', '<p class="micro">This session uses the original grouping. New sessions use the updated grouping.</p>');
     if (current.hackSquatMigrated && !current.complete) $('sessionStatus').insertAdjacentHTML('beforeend', '<p class="micro">This draft now uses barbell back squats. Earlier hack squat entries are retained with the session.</p>');
     if (current.complete && w.id === 'powerLegs' && w.blocks[0]?.entries[0]?.exercise === 'hacksquat') $('sessionStatus').insertAdjacentHTML('beforeend', '<p class="micro">This saved session includes hack squats. New sessions use barbell back squats.</p>');
@@ -244,7 +253,7 @@
         for (let r = 0; r < b.rounds; r++) rounds += `<div class="round grouped-round" data-block="${b.id}" data-round="${r}"><p class="round-title">Round ${r+1} / ${b.rounds}</p><p class="group-indicator">${b.kind === 'superset' ? 'Superset' : b.kind === 'circuit' ? 'Circuit' : 'Exercise group'} · ${b.entries.length} exercises together</p>${b.entries.map(e => `<div class="movement-card" data-exercise="${e.exercise}">${info(e)}${(e.eachSide ? ['left','right'] : ['both']).map(side => row(b,r,e,side)).join('')}${guide(e.exercise)}</div>`).join('')}</div>`;
       }
       const transition = b.transitionRest ? `<div class="between-rest"><span>${b.transitionRest}s between blocks</span><button class="secondary" data-action="rest" data-seconds="${b.transitionRest}" ${current.complete ? 'disabled' : ''}>Start rest</button></div>` : '';
-      return `${b.id === 'stretch-0' ? '<div class="stretch-intro"><h2>Stretches</h2><p class="muted">2 sets · 45 seconds per hold. Move gently within a comfortable range.</p></div>' : ''}<article class="workout-block" data-block-card="${b.id}"><header class="block-header"><h2>${esc(name)}</h2><p class="micro">${b.rounds} ${b.kind === 'single' ? 'sets' : 'rounds'} · ${b.isStretch || b.isHold ? '45-second holds' : restDescription}</p>${b.kind !== 'single' ? `<button class="secondary round-toggle" data-action="toggleRounds" data-block="${b.id}">${expandedBlocks.has(b.id) ? 'Show current round' : 'Show all rounds'}</button>` : ''}</header>${rounds}${transition}</article>`;
+      return `${b.id === 'stretch-0' ? '<div class="stretch-intro"><h2>Stretches</h2><p class="muted">2 sets · 45 seconds per hold. Move gently within a comfortable range.</p></div>' : ''}<article class="workout-block" data-block-card="${b.id}"><header class="block-header"><h2>${esc(name)}</h2><p class="micro">${b.rounds} ${b.kind === 'single' ? 'sets' : 'rounds'} · ${b.isStretch || b.isHold ? `${esc(b.entries[0].target)}-second holds` : restDescription}</p>${b.kind !== 'single' ? `<button class="secondary round-toggle" data-action="toggleRounds" data-block="${b.id}">${expandedBlocks.has(b.id) ? 'Show current round' : 'Show all rounds'}</button>` : ''}</header>${rounds}${transition}</article>`;
     }).join('');
     updateRoundVisibility(); refreshClocks();
   }
@@ -413,11 +422,16 @@
     if (timer) {
       const seconds = Math.ceil((timer.end-Date.now())/1000);
       const side = timer.key.split(':')[3];
-      const timerLabel = movements[timer.exercise].name + (stretchMovements[timer.exercise] || therapy.movements[timer.exercise] ? ` · ${side === 'both' ? 'both legs' : side}` : '');
+      const timerLabel = timer.lowering ? `Lower heel · ${side} · one rep` : movements[timer.exercise].name + (stretchMovements[timer.exercise] || therapy.movements[timer.exercise] ? ` · ${side === 'both' ? 'both legs' : side}` : '');
       if ($('exerciseLabel').textContent !== timerLabel) $('exerciseLabel').textContent = timerLabel;
       if ($('exerciseCount').textContent !== fmt(seconds)) $('exerciseCount').textContent = fmt(seconds);
       if (seconds <= 0) {
         current.exerciseTimer = null;
+        if (timer.lowering) {
+          // The time cue covers only one eccentric phase, never a set.
+          alarm(); saveDraft(); $('exerciseTimer').hidden = true;
+          return;
+        }
         current.fields[timer.key].done = true;
         confirmSuggestedWeight(timer.key);
         const checkbox = document.querySelector(`[data-field="${timer.key}"][data-prop="done"]`);
@@ -603,9 +617,10 @@
       delete state.lastSaved[state.selectedWorkout]; current = makeSession(); saveDraft(); renderToday(); showTab('today');
     } else if (el.dataset.action === 'exerciseTimer' && !current.complete) {
       const key = el.dataset.key;
-      const seconds = +current.fields[key].reps;
+      const lowering = Number(el.dataset.lowering) || 0;
+      const seconds = lowering || +current.fields[key].reps;
       if (!Number.isFinite(seconds) || seconds <= 0) { notice('Enter a duration greater than zero before starting the exercise timer.'); return; }
-      current.exerciseTimer = { key, exercise: key.split(':')[2], end: Date.now()+seconds*1000 };
+      current.exerciseTimer = { key, lowering, exercise: key.split(':')[2], end: Date.now()+seconds*1000 };
       saveDraft(); refreshClocks();
     }
   });
