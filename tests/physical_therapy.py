@@ -38,6 +38,11 @@ with sync_playwright() as p:
     expect(page.locator('#todayPlan')).to_contain_text('4 times a week')
     for block in ('pt-inversion','pt-eversion'):
         expect(page.locator(f'[data-block-card="{block}"]')).to_contain_text('Green loop band')
+    raise_card=page.locator('[data-block-card="pt-single-raise"]')
+    expect(raise_card).to_contain_text('flat floor')
+    expect(raise_card).not_to_contain_text('slant board')
+    for stretch in ('pt-both','pt-straight','pt-bent'):
+        expect(page.locator(f'[data-block-card="{stretch}"]')).to_contain_text('slant board')
     # Every guide has the correct pose(s), loads the local illustration, and fits mobile.
     for block in ('pt-both','pt-bent','pt-straight','pt-single-raise','pt-inversion','pt-eversion'):
         page.locator(f'[data-block-card="{block}"] summary').click()
@@ -87,8 +92,8 @@ with sync_playwright() as p:
         expect(page.locator('#exerciseTimer')).to_be_hidden()
     assert page.locator('[data-block-card="pt-single-raise"] [data-prop=done]:checked').count()==0
     assert page.locator('#todayPlan [data-prop=done]:checked').count()==15
-    left='pt-single-raise:0:heelRaiseSlow:left'
-    right='pt-single-raise:0:heelRaiseSlow:right'
+    left='pt-single-raise:0:floorHeelRaise:left'
+    right='pt-single-raise:0:floorHeelRaise:right'
     page.locator(f'[data-field="{left}"][data-prop="reps"]').fill('8')
     page.locator(f'[data-field="{right}"][data-prop="reps"]').fill('9')
     page.locator(f'[data-field="{left}"][data-prop="done"]').check()
@@ -168,6 +173,19 @@ with sync_playwright() as p:
     expect(third.locator('#notes')).to_have_value('PT through Bangtao')
     expect(third.locator('#exerciseTimer')).to_be_hidden()
     assert third.locator('iframe').count()==0
+    # Preserve tracked sides on the previous six-exercise draft.
+    third.evaluate("""key=>{
+      const state=JSON.parse(localStorage.getItem(key))
+      const d=state.drafts.physicalTherapy
+      d.prescription.blocks[0].entries[0].exercise='heelRaiseSlow'
+      d.fields['pt-single-raise:0:floorHeelRaise:left'].reps='7'
+      d.fields['pt-single-raise:0:floorHeelRaise:right'].done=true
+      localStorage.setItem(key,JSON.stringify(state).replaceAll(':floorHeelRaise:',':heelRaiseSlow:'))
+    }""",KEY)
+    third.reload()
+    expect(third.locator(f'[data-field="{left}"][data-prop=reps]')).to_have_value('7')
+    expect(third.locator(f'[data-field="{right}"][data-prop=done]')).to_be_checked()
+    expect(third.locator('[data-block-card="pt-single-raise"]')).to_contain_text('flat floor')
     # Upgrade a five-exercise draft without dropping notes or prior set edits.
     third.evaluate("""key=>{
       const state=JSON.parse(localStorage.getItem(key))

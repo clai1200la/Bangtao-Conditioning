@@ -22,6 +22,11 @@ window.PHYSICAL_THERAPY_PROGRAM = {
       guidePanels: [{panel:2, label:'Start · heel lowered onto the board'}, {panel:3, label:'Raise · heel lifted, forefoot stays on the board'}],
       guide: 'Hold a wall or sturdy support for balance. Stand on the working leg on the slant board. Tighten your glutes and thigh to keep the knee straight. Lift the heel slowly through your full ankle range, then take 5 seconds to lower it. Repeat 10 times. The timer cues one lowering phase. Check Done after the full set.'
     },
+    floorHeelRaise: {
+      name: 'Single-leg heel raise · flat floor',
+      guidePanels: [{file:'floor-raise-0.webp', label:'Start · heel lowered to the floor'}, {file:'floor-raise-1.webp', label:'Raise · heel lifted, ball of the foot on the floor'}],
+      guide: 'Stand on a flat floor and use a wall or sturdy support for balance. Lift the other foot. Keep your working knee straight and tighten your thigh and glutes. Rise slowly onto the ball of your foot, then take 5 seconds to lower your heel to the floor. Repeat 10 times. The timer cues one lowering phase. Check Done after the full set.'
+    },
     wallCalfBent: {
       name: 'Wall calf stretch · knee bent',
       guidePanels: [{stance:3, label:'Back knee bent · use your slant board for this stretch'}],
@@ -47,7 +52,7 @@ window.PHYSICAL_THERAPY_PROGRAM = {
     id: 'physicalTherapy', program: 'physicalTherapy', name: 'Physical Therapy', minutes: 22,
     instructions: '3 sets per exercise. Do the two wall stretches daily and do heel raises 4 times a week. Follow your therapist’s schedule for the green band. Track both legs together for the 45-second stretch and individual sides separately.',
     blocks: [
-      { id: 'pt-single-raise', kind: 'single', rounds: 3, rest: 0, entries: [{exercise:'heelRaiseSlow', target:10, eachSide:true, lowering:5, note:'4 times a week · Keep the knee straight. Lower for 5 seconds on every rep.'}] },
+      { id: 'pt-single-raise', kind: 'single', rounds: 3, rest: 0, entries: [{exercise:'floorHeelRaise', target:10, eachSide:true, lowering:5, note:'4 times a week · Keep the knee straight. Lower for 5 seconds on every rep.'}] },
       { id: 'pt-bent', kind: 'single', rounds: 3, rest: 0, isHold:true, entries: [{exercise:'wallCalfBent', target:30, timed:true, eachSide:true, note:'Daily · Slant board · Keep the back knee bent.'}] },
       { id: 'pt-straight', kind: 'single', rounds: 3, rest: 0, isHold:true, entries: [{exercise:'wallCalfStraight', target:30, timed:true, eachSide:true, note:'Daily · Slant board · Keep the back knee straight.'}] },
       { id: 'pt-both', kind: 'single', rounds: 3, rest: 0, isHold:true, entries: [{exercise:'slantBothStretch', target:45, timed:true, note:'Both feet together on the slant board · One timer per set.'}] },

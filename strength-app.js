@@ -155,7 +155,30 @@
     }
     // Add cooldowns to unfinished sessions only. Saved session prescriptions stay unchanged.
     if (draft && !current.complete) current.prescription = withStretches(sessionWorkout(current));
-    // Five-exercise drafts share all existing field keys with the updated plan.
+    // Move unfinished raises to the floor while retaining reps and timer deadlines.
+    if (draft && !current.complete && current.workout === 'physicalTherapy') {
+      const block = current.prescription.blocks.find(b => b.id === 'pt-single-raise');
+      const previous = block?.entries[0]?.exercise;
+      if (previous === 'heelRaiseSlow' || previous === 'slantSingleRaise') {
+        const replacement = plannedWorkout().blocks.find(b => b.id === block.id).entries[0];
+        block.entries[0] = { ...replacement };
+        for (let round = 0; round < block.rounds; round++) {
+          for (const side of ['left','right']) {
+            const oldKey = fieldKey(block.id, round, previous, side);
+            const newKey = fieldKey(block.id, round, replacement.exercise, side);
+            if (current.fields[oldKey]) {
+              current.fields[newKey] = current.fields[oldKey];
+              delete current.fields[oldKey];
+            }
+            if (current.exerciseTimer?.key === oldKey) {
+              current.exerciseTimer.key = newKey;
+              current.exerciseTimer.exercise = replacement.exercise;
+            }
+          }
+        }
+      }
+    }
+    // Add the bilateral stretch to five-exercise drafts.
     if (draft && !current.complete && current.workout === 'physicalTherapy' &&
         current.prescription.blocks.map(b => b.id).join(',') === 'pt-single-raise,pt-bent,pt-straight,pt-inversion,pt-eversion') {
       current.prescription = withStretches(plannedWorkout());
